@@ -1426,15 +1426,18 @@ tabs.forEach(tab => {
         document.querySelectorAll('[data-price-key]').forEach(el => {
           const key = el.getAttribute('data-price-key');
           if (prices[key]) {
+            const smallEl = el.querySelector('small');
+            const smallHTML = smallEl ? smallEl.outerHTML : '';
             const originalText = el.textContent.trim();
             const hasCurrency = originalText.startsWith('₺');
-            const hasSlash = originalText.includes('/');
+            const hasSlash = originalText.includes('/') && !smallHTML.includes('/');
             const suffix = hasSlash ? originalText.substring(originalText.indexOf('/')) : '';
             
-            if (hasCurrency) {
-              el.textContent = '₺' + prices[key] + (suffix ? ' ' + suffix : '');
+            const newPriceStr = (hasCurrency ? '₺' : '') + prices[key] + (suffix ? ' ' + suffix : '');
+            if (smallHTML) {
+              el.innerHTML = newPriceStr + ' ' + smallHTML;
             } else {
-              el.textContent = prices[key] + (suffix ? ' ' + suffix : '');
+              el.textContent = newPriceStr;
             }
           }
         });
